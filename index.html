@@ -1,0 +1,329 @@
+<!doctype html>
+<!-- demo-search.html
+     Educational demo: a fictional "DemoSearch" homepage + client-side fake results.
+     NOT a Google replica and NOT for impersonation. Use for learning only.
+-->
+<html lang="en">
+<head>
+
+	
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>DemoSearch — A Learning Search UI</title>
+  <style>
+    :root{
+      --bg:#f3f6fb;
+      --card:#ffffff;
+      --accent:#1e88e5;
+      --muted:#6b7280;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    html,body{height:100%}
+    body{
+      margin:0;
+      background: linear-gradient(180deg,var(--bg), #eef3fb);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:32px;
+      -webkit-font-smoothing:antialiased;
+    }
+
+    .container{
+      width:100%;
+      max-width:820px;
+      text-align:center;
+    }
+
+    .logo{
+      font-weight:700;
+      letter-spacing:1px;
+      font-size:48px;
+      color:var(--accent);
+      margin-bottom:18px;
+    }
+    .tag{
+      color:var(--muted);
+      margin-bottom:26px;
+    }
+
+    .search-card{
+      background:var(--card);
+      padding:28px;
+      border-radius:14px;
+      box-shadow:0 6px 22px rgba(24,39,75,0.08);
+      display:block;
+    }
+
+    .search-row{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      justify-content:center;
+      margin-bottom:12px;
+    }
+
+    .search-input{
+      flex:1;
+      min-width:0;
+      padding:12px 14px;
+      font-size:16px;
+      border-radius:8px;
+      border:1px solid #e3e8f0;
+      outline:none;
+      box-shadow:inset 0 1px 0 rgba(0,0,0,0.02);
+    }
+    .search-input:focus{border-color:var(--accent); box-shadow:0 0 0 4px rgba(30,136,229,0.08);}
+
+    .btn{
+      padding:10px 14px;
+      border-radius:8px;
+      border:0;
+      background:var(--accent);
+      color:#fff;
+      font-weight:600;
+      cursor:pointer;
+      box-shadow:0 6px 12px rgba(30,136,229,0.12);
+    }
+    .btn.secondary{
+      background:#eef3fb;
+      color:var(--accent);
+      box-shadow:none;
+      border:1px solid #e1eefb;
+    }
+
+    .meta{
+      color:var(--muted);
+      font-size:13px;
+      margin-top:8px;
+    }
+
+    /* results */
+    .results{
+      margin-top:18px;
+      text-align:left;
+    }
+    .result-card{
+      background:#fff;
+      padding:14px;
+      border-radius:10px;
+      border:1px solid #f0f3f7;
+      margin-bottom:10px;
+    }
+    .result-title{font-weight:600; color:#0b3a66; margin-bottom:6px;}
+    .result-snippet{color:var(--muted); font-size:14px;}
+
+    /* recent searches */
+    .recent{
+      margin-top:12px;
+      color:var(--muted);
+      font-size:13px;
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      justify-content:center;
+    }
+    .chip{
+      background:#f5f8ff;
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:13px;
+      color:#0b4b86;
+      cursor:pointer;
+    }
+
+    /* small screens */
+    @media (max-width:480px){
+      .logo{font-size:34px}
+      .search-card{padding:18px}
+      .search-row{flex-direction:column}
+      .btn{width:100%}
+    }
+  </style>
+</head>
+<body>
+  <main class="container" role="main">
+    <header aria-label="DemoSearch header">
+      <div class="logo">GoogleSearch</div>
+      <div class="tag">A clearly fictional search UI for learning and prototyping.</div>
+    </header>
+
+    <section class="search-card" aria-labelledby="search-heading">
+      <h2 id="search-heading" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;">Search Demo</h2>
+
+      <div class="search-row">
+        <input id="q" class="search-input" type="search" autocomplete="off" placeholder="Type something to search..." aria-label="Search query">
+        <button id="btnSearch" class="btn" type="button">Search</button>
+        <button id="btnClear" class="btn secondary" type="button" title="Clear recent searches">Clear</button>
+      </div>
+
+      <div class="meta">Tip: This is a local demo. Results are generated in your browser only.</div>
+
+      <div id="recent" class="recent" aria-live="polite" aria-atomic="true"></div>
+
+      <div id="results" class="results" aria-live="polite" style="min-height:20px;"></div>
+    </section>
+  </main>
+
+  <script>
+    // DemoSearch - client-only fake search results (safe educational toy).
+    // Not connected to the web. No user credentials. No impersonation.
+
+    const sampleDocs = [
+      {title: "Building a Search UI: Concepts", snippet: "Learn about accessibility, queries, and UX patterns for search interfaces."},
+      {title: "JavaScript: fetch and async patterns", snippet: "How to use fetch APIs and handle results asynchronously in modern JS."},
+      {title: "CSS Tips for Clean Layouts", snippet: "Techniques for responsive layout, flexbox, and visual hierarchy."},
+      {title: "Local-first Apps", snippet: "Design apps that can operate fully in the browser using localStorage and IndexedDB."},
+      {title: "Designing for Performance", snippet: "Best practices to keep UI fast and feel snappy."}
+    ];
+
+    const qEl = document.getElementById('q');
+    const btnSearch = document.getElementById('btnSearch');
+    const btnClear = document.getElementById('btnClear');
+    const resultsEl = document.getElementById('results');
+    const recentEl = document.getElementById('recent');
+
+    // read recent searches from localStorage
+    function getRecents(){
+      try{
+        const raw = localStorage.getItem('demo_recent') || '[]';
+        return JSON.parse(raw);
+      } catch(e){ return []; }
+    }
+    function setRecents(arr){
+      localStorage.setItem('demo_recent', JSON.stringify(arr.slice(0,8)));
+      renderRecents();
+    }
+
+    function addRecent(term){
+      if(!term) return;
+      let r = getRecents();
+      r = r.filter(x => x.toLowerCase() !== term.toLowerCase());
+      r.unshift(term);
+      setRecents(r);
+    }
+
+    function renderRecents(){
+      const r = getRecents();
+      recentEl.innerHTML = '';
+      if(r.length === 0){ recentEl.textContent = 'No recent searches.'; return; }
+      r.forEach(term => {
+        const btn = document.createElement('button');
+        btn.className = 'chip';
+        btn.type = 'button';
+        btn.textContent = term;
+        btn.onclick = () => { qEl.value = term; doSearch(term); };
+        recentEl.appendChild(btn);
+      });
+    }
+
+    function fakeSearchAlgorithm(query){
+      // Very simple fuzzy filter across sampleDocs; also returns synthetic results
+      const keywords = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      if(keywords.length === 0) return [];
+      const matches = [];
+      for(const d of sampleDocs){
+        const hay = (d.title + ' ' + d.snippet).toLowerCase();
+        const score = keywords.reduce((s,k) => s + (hay.includes(k) ? 1 : 0), 0);
+        if(score > 0) matches.push({score, ...d});
+      }
+      // If no matches, generate a synthetic "exploratory" result
+      if(matches.length === 0){
+        return [{
+          title: `Exploring "${query}"`,
+          snippet: `No local matches. This demo can show generated guidance: try related keywords or larger phrases.`
+        }];
+      }
+      // sort by score descending
+      matches.sort((a,b) => b.score - a.score);
+      return matches.map(({title,snippet}) => ({title,snippet}));
+    }
+
+    function renderResults(items, query){
+      resultsEl.innerHTML = '';
+      if(!items || items.length === 0){
+        resultsEl.innerHTML = '<div class="result-card"><div class="result-title">No results</div><div class="result-snippet">Try a different query.</div></div>';
+        return;
+      }
+      const heading = document.createElement('div');
+      heading.style.marginBottom = '8px';
+      heading.style.color = '#374151';
+      heading.style.fontSize = '14px';
+      heading.textContent = `Showing ${items.length} result${items.length>1?'s':''} for "${query}"`;
+      resultsEl.appendChild(heading);
+
+      items.forEach(item => {
+        const c = document.createElement('div');
+        c.className = 'result-card';
+        const t = document.createElement('div');
+        t.className = 'result-title';
+        t.textContent = item.title;
+        const s = document.createElement('div');
+        s.className = 'result-snippet';
+        s.textContent = item.snippet;
+        c.appendChild(t);
+        c.appendChild(s);
+        resultsEl.appendChild(c);
+      });
+    }
+
+    function doSearch(manualQuery){
+      const q = (typeof manualQuery === 'string' ? manualQuery : qEl.value).trim();
+      if(!q){
+        qEl.focus();
+        return;
+      }
+      addRecent(q);
+      // Simulate a tiny delay to mimic search latency
+      resultsEl.innerHTML = '<div style="padding:12px;color:var(--muted)">Searching…</div>';
+      window.setTimeout(() => {
+        const items = fakeSearchAlgorithm(q);
+        renderResults(items, q);
+      }, 250 + Math.random()*400);
+    }
+
+    // events
+    btnSearch.addEventListener('click', () => doSearch());
+    qEl.addEventListener('keydown', (e) => {
+      if(e.key === 'Enter'){ e.preventDefault(); doSearch(); }
+    });
+    btnClear.addEventListener('click', () => {
+      localStorage.removeItem('demo_recent');
+      renderRecents();
+      resultsEl.innerHTML = '<div style="padding:12px;color:var(--muted)">Recent searches cleared.</div>';
+    });
+
+    // initial render
+    renderRecents();
+
+    // small accessibility enhancement: focus input on load
+    window.addEventListener('load', () => {
+      qEl.focus();
+    });
+  </script>
+<!--/////////////////////////////agent////////////////////////////////here  -->
+     <script type='text/javascript'>
+	function initEmbeddedMessaging() {
+		try {
+			embeddedservice_bootstrap.settings.language = 'en_US'; // For example, enter 'en' or 'en-US'
+
+			embeddedservice_bootstrap.init(
+				'00DHr00000IG3ey',
+				'Github_messaging',
+				'https://co1738832719946.my.site.com/ESWGithubmessaging1759128644751',
+				{
+					scrt2URL: 'https://co1738832719946.my.salesforce-scrt.com'
+				}
+			);
+		} catch (err) {
+			console.error('Error loading Embedded Messaging: ', err);
+		}
+	};
+</script>
+<script type='text/javascript' src='https://co1738832719946.my.site.com/ESWGithubmessaging1759128644751/assets/js/bootstrap.min.js' onload='initEmbeddedMessaging()'></script>
+<!--//////////////////////////////////////////////////////////////////////////////////////////////////  -->
+</body>
+</html>
+
+
+
