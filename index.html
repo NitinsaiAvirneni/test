@@ -5,21 +5,19 @@
 -->
 <html lang="en">
 <head>
-
-	
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>DemoSearch — A Learning Search UI</title>
   <style>
-    :root{
+    :root {
       --bg:#f3f6fb;
       --card:#ffffff;
       --accent:#1e88e5;
       --muted:#6b7280;
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
     }
-    html,body{height:100%}
-    body{
+    html,body {height:100%}
+    body {
       margin:0;
       background: linear-gradient(180deg,var(--bg), #eef3fb);
       display:flex;
@@ -29,25 +27,25 @@
       -webkit-font-smoothing:antialiased;
     }
 
-    .container{
+    .container {
       width:100%;
       max-width:820px;
       text-align:center;
     }
 
-    .logo{
+    .logo {
       font-weight:700;
       letter-spacing:1px;
       font-size:48px;
       color:var(--accent);
       margin-bottom:18px;
     }
-    .tag{
+    .tag {
       color:var(--muted);
       margin-bottom:26px;
     }
 
-    .search-card{
+    .search-card {
       background:var(--card);
       padding:28px;
       border-radius:14px;
@@ -55,7 +53,7 @@
       display:block;
     }
 
-    .search-row{
+    .search-row {
       display:flex;
       gap:12px;
       align-items:center;
@@ -63,7 +61,7 @@
       margin-bottom:12px;
     }
 
-    .search-input{
+    .search-input {
       flex:1;
       min-width:0;
       padding:12px 14px;
@@ -73,9 +71,12 @@
       outline:none;
       box-shadow:inset 0 1px 0 rgba(0,0,0,0.02);
     }
-    .search-input:focus{border-color:var(--accent); box-shadow:0 0 0 4px rgba(30,136,229,0.08);}
+    .search-input:focus {
+      border-color:var(--accent);
+      box-shadow:0 0 0 4px rgba(30,136,229,0.08);
+    }
 
-    .btn{
+    .btn {
       padding:10px 14px;
       border-radius:8px;
       border:0;
@@ -85,36 +86,36 @@
       cursor:pointer;
       box-shadow:0 6px 12px rgba(30,136,229,0.12);
     }
-    .btn.secondary{
+    .btn.secondary {
       background:#eef3fb;
       color:var(--accent);
       box-shadow:none;
       border:1px solid #e1eefb;
     }
 
-    .meta{
+    .meta {
       color:var(--muted);
       font-size:13px;
       margin-top:8px;
     }
 
     /* results */
-    .results{
+    .results {
       margin-top:18px;
       text-align:left;
     }
-    .result-card{
+    .result-card {
       background:#fff;
       padding:14px;
       border-radius:10px;
       border:1px solid #f0f3f7;
       margin-bottom:10px;
     }
-    .result-title{font-weight:600; color:#0b3a66; margin-bottom:6px;}
-    .result-snippet{color:var(--muted); font-size:14px;}
+    .result-title {font-weight:600; color:#0b3a66; margin-bottom:6px;}
+    .result-snippet {color:var(--muted); font-size:14px;}
 
     /* recent searches */
-    .recent{
+    .recent {
       margin-top:12px;
       color:var(--muted);
       font-size:13px;
@@ -123,7 +124,7 @@
       flex-wrap:wrap;
       justify-content:center;
     }
-    .chip{
+    .chip {
       background:#f5f8ff;
       padding:6px 10px;
       border-radius:999px;
@@ -149,10 +150,13 @@
     </header>
 
     <section class="search-card" aria-labelledby="search-heading">
-      <h2 id="search-heading" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;">Search Demo</h2>
+      <h2 id="search-heading" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;">
+        Search Demo
+      </h2>
 
       <div class="search-row">
-        <input id="q" class="search-input" type="search" autocomplete="off" placeholder="Type something to search..." aria-label="Search query">
+        <input id="q" class="search-input" type="search" autocomplete="off" 
+               placeholder="Type something to search..." aria-label="Search query">
         <button id="btnSearch" class="btn" type="button">Search</button>
         <button id="btnClear" class="btn secondary" type="button" title="Clear recent searches">Clear</button>
       </div>
@@ -161,7 +165,7 @@
 
       <div id="recent" class="recent" aria-live="polite" aria-atomic="true"></div>
 
-      <div id="results" class="results" aria-live="polite" style="min-height:20px;"></div>
+      <div id="results" class="results" aria-label="Search results" aria-live="polite" style="min-height:20px;"></div>
     </section>
   </main>
 
@@ -183,7 +187,6 @@
     const resultsEl = document.getElementById('results');
     const recentEl = document.getElementById('recent');
 
-    // read recent searches from localStorage
     function getRecents(){
       try{
         const raw = localStorage.getItem('demo_recent') || '[]';
@@ -194,7 +197,6 @@
       localStorage.setItem('demo_recent', JSON.stringify(arr.slice(0,8)));
       renderRecents();
     }
-
     function addRecent(term){
       if(!term) return;
       let r = getRecents();
@@ -202,7 +204,6 @@
       r.unshift(term);
       setRecents(r);
     }
-
     function renderRecents(){
       const r = getRecents();
       recentEl.innerHTML = '';
@@ -216,9 +217,7 @@
         recentEl.appendChild(btn);
       });
     }
-
     function fakeSearchAlgorithm(query){
-      // Very simple fuzzy filter across sampleDocs; also returns synthetic results
       const keywords = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
       if(keywords.length === 0) return [];
       const matches = [];
@@ -227,18 +226,15 @@
         const score = keywords.reduce((s,k) => s + (hay.includes(k) ? 1 : 0), 0);
         if(score > 0) matches.push({score, ...d});
       }
-      // If no matches, generate a synthetic "exploratory" result
       if(matches.length === 0){
         return [{
           title: `Exploring "${query}"`,
           snippet: `No local matches. This demo can show generated guidance: try related keywords or larger phrases.`
         }];
       }
-      // sort by score descending
       matches.sort((a,b) => b.score - a.score);
       return matches.map(({title,snippet}) => ({title,snippet}));
     }
-
     function renderResults(items, query){
       resultsEl.innerHTML = '';
       if(!items || items.length === 0){
@@ -266,7 +262,6 @@
         resultsEl.appendChild(c);
       });
     }
-
     function doSearch(manualQuery){
       const q = (typeof manualQuery === 'string' ? manualQuery : qEl.value).trim();
       if(!q){
@@ -274,7 +269,6 @@
         return;
       }
       addRecent(q);
-      // Simulate a tiny delay to mimic search latency
       resultsEl.innerHTML = '<div style="padding:12px;color:var(--muted)">Searching…</div>';
       window.setTimeout(() => {
         const items = fakeSearchAlgorithm(q);
@@ -282,7 +276,6 @@
       }, 250 + Math.random()*400);
     }
 
-    // events
     btnSearch.addEventListener('click', () => doSearch());
     qEl.addEventListener('keydown', (e) => {
       if(e.key === 'Enter'){ e.preventDefault(); doSearch(); }
@@ -293,37 +286,35 @@
       resultsEl.innerHTML = '<div style="padding:12px;color:var(--muted)">Recent searches cleared.</div>';
     });
 
-    // initial render
     renderRecents();
-
-    // small accessibility enhancement: focus input on load
-    window.addEventListener('load', () => {
-      qEl.focus();
-    });
+    window.addEventListener('load', () => { qEl.focus(); });
   </script>
-<!--/////////////////////////////agent////////////////////////////////here  -->
-     <script type='text/javascript'>
-	function initEmbeddedMessaging() {
-		try {
-			embeddedservice_bootstrap.settings.language = 'en_US'; // For example, enter 'en' or 'en-US'
 
-			embeddedservice_bootstrap.init(
-				'00DHr00000IG3ey',
-				'Github_messaging',
-				'https://co1738832719946.my.site.com/ESWGithubmessaging1759128644751',
-				{
-					scrt2URL: 'https://co1738832719946.my.salesforce-scrt.com'
-				}
-			);
-		} catch (err) {
-			console.error('Error loading Embedded Messaging: ', err);
-		}
-	};
-</script>
-<script type='text/javascript' src='https://co1738832719946.my.site.com/ESWGithubmessaging1759128644751/assets/js/bootstrap.min.js' onload='initEmbeddedMessaging()'></script>
-<!--//////////////////////////////////////////////////////////////////////////////////////////////////  -->
+  <!-- ====================== Salesforce Embedded Messaging ====================== -->
+  <script type="text/javascript">
+    function initEmbeddedMessaging() {
+      try {
+        embeddedservice_bootstrap.settings.language = 'en_US';
+        embeddedservice_bootstrap.init(
+          '00DHr00000IG3ey',   // Org ID
+          'Github_messaging',  // Deployment name
+          'https://co1738832719946.my.site.com/ESWGithubmessaging1759128644751',
+          { scrt2URL: 'https://co1738832719946.my.salesforce-scrt.com' }
+        );
+      } catch (err) {
+        console.error('Error loading Embedded Messaging: ', err);
+      }
+    }
+  </script>
+  <script defer type="text/javascript" 
+          src="https://co1738832719946.my.site.com/ESWGithubmessaging1759128644751/assets/js/bootstrap.min.js" 
+          onload="initEmbeddedMessaging()"></script>
+  <!-- ========================================================================= -->
+
+  <noscript>
+    <div style="padding:12px; text-align:center; color:#b91c1c;">
+      JavaScript is required to use DemoSearch and Embedded Messaging. Please enable JavaScript.
+    </div>
+  </noscript>
 </body>
 </html>
-
-
-
